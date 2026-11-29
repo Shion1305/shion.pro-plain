@@ -44,14 +44,15 @@ onPrehydrate(() => {
       observer.disconnect();
       listeners.abort();
     };
-    const start = () => {
-      stage.dataset.playing = "";
+    const start = async () => {
+      stage.dataset.playing = "preparing";
       align();
       for (const element of [card, openingName, header, hello]) observer.observe(element);
+      // The adjacent bio can rewrap and recenter the header within the grid.
+      if (header.parentElement) observer.observe(header.parentElement);
       // The browser can restore a scroll position or follow a fragment after the intro starts.
       window.addEventListener("scroll", align, options);
       window.addEventListener("resize", align, options);
-      document.fonts.addEventListener("loadingdone", align, options);
       stage.addEventListener(
         "animationend",
         (event) => {
@@ -59,6 +60,19 @@ onPrehydrate(() => {
         },
         options,
       );
+
+      // Decode only the embedded greeting face before measuring the first moving frame.
+      const greetingFont = '400 1em "Playwrite GB J Greeting"';
+      if (!document.fonts.check(greetingFont)) {
+        try {
+          await document.fonts.load(greetingFont);
+        } catch {
+          // If the face is unavailable, animate with the browser's fallback.
+        }
+        if (listeners.signal.aborted) return;
+        align();
+      }
+      stage.dataset.playing = "";
     };
 
     for (const event of ["pointerdown", "keydown", "wheel", "hashchange", "pagehide"]) {
@@ -113,8 +127,12 @@ onPrehydrate(() => {
 <style scoped>
 .profile-greeting,
 .greeting-intro {
-  --duration: 2500ms;
+  --playback: 2500ms var(--play-state, running);
   --glide: cubic-bezier(0.45, 0, 0.16, 1);
+}
+.greeting-intro[data-playing="preparing"],
+.profile-greeting:has(+ [data-playing="preparing"]) {
+  --play-state: paused;
 }
 .greeting-content {
   position: relative;
@@ -150,13 +168,12 @@ onPrehydrate(() => {
   display: grid;
   place-items: center;
   background: linear-gradient(135deg, #0d1424, #05070c 58%, #0b1220);
-  animation: reveal-page var(--duration) ease-in-out both;
+  animation: reveal-page var(--playback) ease-in-out both;
 }
 .intro-card {
   visibility: hidden;
   width: min(38rem, calc(100% - 2rem));
   padding: clamp(1.5rem, 5vw, 3rem);
-  font-family: "Playwrite GB J", cursive;
   line-height: 1.5;
 }
 .intro-hello {
@@ -175,7 +192,7 @@ onPrehydrate(() => {
 
   .greeting-content {
     isolation: isolate;
-    animation: settle-card var(--duration) var(--glide) both;
+    animation: settle-card var(--playback) var(--glide) both;
   }
   .greeting-content::before {
     content: "";
@@ -188,18 +205,18 @@ onPrehydrate(() => {
       linear-gradient(128deg, #47525e, #262932 52%, #23423e) border-box;
     box-shadow: 0 1.25rem 3.5rem rgb(0 0 0 / 26%);
     animation:
-      shape-frame var(--duration) var(--glide) both,
-      fade-frame var(--duration) ease-in-out both;
+      shape-frame var(--playback) var(--glide) both,
+      fade-frame var(--playback) ease-in-out both;
   }
   .hello-word,
   .first-name {
     transform-origin: left center;
   }
   .hello-word {
-    animation: settle-hello var(--duration) var(--glide) both;
+    animation: settle-hello var(--playback) var(--glide) both;
   }
   .first-name {
-    animation: settle-name var(--duration) var(--glide) both;
+    animation: settle-name var(--playback) var(--glide) both;
   }
   .opening-prefix,
   .opening-punctuation {
@@ -208,7 +225,7 @@ onPrehydrate(() => {
     top: 0;
     white-space: pre;
     color: #f1f5f9;
-    animation: dissolve var(--duration) ease-in-out both;
+    animation: dissolve var(--playback) ease-in-out both;
   }
   .opening-prefix {
     right: 100%;
@@ -218,13 +235,13 @@ onPrehydrate(() => {
     color: #22d3ee;
   }
   .surname {
-    animation: reveal-surname var(--duration) ease-out both;
+    animation: reveal-surname var(--playback) ease-out both;
   }
   [lang="ja"] {
-    animation: reveal-detail var(--duration) ease-out both;
+    animation: reveal-detail var(--playback) ease-out both;
   }
   .profile-tagline {
-    animation: reveal-tagline var(--duration) ease-out both;
+    animation: reveal-tagline var(--playback) ease-out both;
   }
 }
 
