@@ -10,7 +10,7 @@
   --accent: #5eead4;
   --muted: #aab7ca;
   --line: rgb(255 255 255 / 14%);
-  --nav-height: 3.3rem;
+  --nav-height: 0px;
   --page-edge: max(clamp(1.25rem, 5vw, 4.5rem), calc((100% - 72rem) / 2));
   color-scheme: dark;
   font:
@@ -92,15 +92,16 @@
   position: sticky;
   top: 0;
   z-index: 4;
-  display: flex;
+  display: none;
   align-items: center;
-  gap: 1.5rem;
+  justify-content: space-between;
+  gap: 0.1rem;
   border-block: 1px solid var(--line);
   background: rgb(9 17 28 / 94%);
   backdrop-filter: blur(18px);
 }
 .section-navigation a {
-  align-content: center;
+  display: flex;
   align-items: center;
   min-height: var(--nav-height);
   padding-inline: 0.12rem;
@@ -283,12 +284,14 @@
   border-top: 1px solid var(--line);
 }
 @media (max-width: 767px) {
+  .portfolio {
+    --nav-height: 3.3rem;
+  }
   .profile-name {
     font-size: clamp(1.85rem, 7.6vw, 2.9rem);
   }
   .section-navigation {
-    justify-content: space-between;
-    gap: 0.1rem;
+    display: flex;
   }
   #overview {
     grid-template-columns: minmax(0, 1fr);
