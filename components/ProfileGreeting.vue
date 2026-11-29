@@ -3,6 +3,7 @@
 onPrehydrate(() => {
   const stage = document.querySelector<HTMLElement>(".greeting-intro");
   const header = document.querySelector<HTMLElement>(".profile-greeting");
+  const overview = stage?.closest(".portfolio")?.querySelector<HTMLElement>("#overview");
   const card = stage?.querySelector<HTMLElement>(".intro-card");
   const openingHello = card?.querySelector<HTMLElement>(".intro-hello");
   const openingName = card?.querySelector<HTMLElement>(".intro-name");
@@ -39,24 +40,41 @@ onPrehydrate(() => {
     const listeners = new AbortController();
     const options = { passive: true, signal: listeners.signal };
     const observer = new ResizeObserver(align);
-    const finish = () => {
+    const endGreeting = () => {
       delete stage.dataset.playing;
       observer.disconnect();
+      window.removeEventListener("scroll", align);
+      window.removeEventListener("resize", align);
+    };
+    const endOverview = () => {
+      overview?.removeAttribute("data-revealing");
       listeners.abort();
+    };
+    const finish = () => {
+      endGreeting();
+      endOverview();
     };
     const start = async () => {
       stage.dataset.playing = "preparing";
+      overview?.setAttribute("data-revealing", "");
       align();
       for (const element of [card, openingName, header, hello]) observer.observe(element);
       // The adjacent bio can rewrap and recenter the header within the grid.
       if (header.parentElement) observer.observe(header.parentElement);
-      // The browser can restore a scroll position or follow a fragment after the intro starts.
+      // Keep the card aligned with its destination as the visitor scrolls or resizes.
       window.addEventListener("scroll", align, options);
       window.addEventListener("resize", align, options);
       stage.addEventListener(
         "animationend",
-        (event) => {
-          if (event.target === stage) finish();
+        async (event) => {
+          if (event.target !== stage) return;
+          endGreeting();
+          // The columns finish fading after the greeting overlay has gone.
+          const fades = Array.from(overview?.children ?? []).flatMap((section) =>
+            section.getAnimations(),
+          );
+          await Promise.allSettled(fades.map((fade) => fade.finished));
+          if (!listeners.signal.aborted) endOverview();
         },
         options,
       );
@@ -75,14 +93,24 @@ onPrehydrate(() => {
       stage.dataset.playing = "";
     };
 
-    for (const event of ["pointerdown", "keydown", "wheel", "hashchange", "pagehide"]) {
+    // A completed click can skip the intro. A touch that becomes a swipe keeps it playing.
+    for (const event of ["click", "hashchange", "pagehide"]) {
       window.addEventListener(event, finish, options);
     }
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape" || event.key === "Enter" || event.key === "Tab") finish();
+      },
+      options,
+    );
     document.addEventListener(
       "visibilitychange",
       () => {
         if (!document.hidden) start();
-        else if (stage.hasAttribute("data-playing")) finish();
+        else if (stage.hasAttribute("data-playing") || overview?.hasAttribute("data-revealing")) {
+          finish();
+        }
       },
       options,
     );
@@ -100,7 +128,9 @@ onPrehydrate(() => {
 <template>
   <header class="profile-greeting">
     <div class="greeting-content space-y-2">
-      <p class="greeting"><span class="hello-word">Hello👋</span></p>
+      <p class="greeting">
+        <span class="hello-word">Hello<span class="waving-hand">👋</span></span>
+      </p>
       <h1 id="profile-name" class="profile-name">
         <span class="inline-block max-w-full"
           ><span class="first-name"
@@ -125,14 +155,46 @@ onPrehydrate(() => {
 </template>
 
 <style scoped>
+/* Regular-weight Playwrite glyphs used by the opening card and the final name. */
+@font-face {
+  font-family: "Playwrite GB J Greeting";
+  src: url("../assets/fonts/playwrite-gb-j-greeting.woff2?inline") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+.profile-name,
+.greeting,
+.intro-card {
+  font-family: "Playwrite GB J Greeting", "Playwrite GB J", cursive;
+  font-weight: 400;
+}
+.greeting {
+  color: #d8e3ef;
+  font-size: 1.2rem;
+  letter-spacing: -0.025em;
+}
+.profile-name {
+  margin-block: 0.58rem 0.8rem;
+  font-size: clamp(2.2rem, 4.4vw, 4rem);
+  line-height: 1.42;
+}
+.profile-name [lang="ja"] {
+  color: #dbe6f2;
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+}
+@media (max-width: 767px) {
+  .profile-name {
+    font-size: clamp(1.85rem, 7.6vw, 2.9rem);
+  }
+}
+
 .profile-greeting,
 .greeting-intro {
-  --playback: 2500ms var(--play-state, running);
+  --playback: var(--greeting-duration) var(--greeting-play-state, running);
   --glide: cubic-bezier(0.45, 0, 0.16, 1);
-}
-.greeting-intro[data-playing="preparing"],
-.profile-greeting:has(+ [data-playing="preparing"]) {
-  --play-state: paused;
 }
 .greeting-content {
   position: relative;
@@ -142,6 +204,12 @@ onPrehydrate(() => {
 .intro-name,
 .surname {
   display: inline-block;
+}
+.waving-hand {
+  display: inline-block;
+  transform-origin: 72% 78%;
+  /* Keep the native emoji on the same layer when the surrounding word stops scaling. */
+  will-change: transform;
 }
 .first-name {
   position: relative;
@@ -215,6 +283,9 @@ onPrehydrate(() => {
   .hello-word {
     animation: settle-hello var(--playback) var(--glide) both;
   }
+  .waving-hand {
+    animation: wave-hello var(--playback) ease-in-out both;
+  }
   .first-name {
     animation: settle-name var(--playback) var(--glide) both;
   }
@@ -245,6 +316,28 @@ onPrehydrate(() => {
   }
 }
 
+@keyframes wave-hello {
+  0%,
+  3% {
+    transform: none;
+  }
+  11% {
+    transform: rotate(16deg);
+  }
+  19% {
+    transform: rotate(-9deg);
+  }
+  26% {
+    transform: rotate(11deg);
+  }
+  32% {
+    transform: rotate(-4deg);
+  }
+  38%,
+  100% {
+    transform: none;
+  }
+}
 @keyframes settle-card {
   0%,
   33% {

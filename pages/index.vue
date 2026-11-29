@@ -4,7 +4,6 @@ import ExperienceTimeline from "~/components/portfolio/ExperienceTimeline.vue";
 import InlineDisclosure from "~/components/portfolio/InlineDisclosure.vue";
 import ResultList from "~/components/portfolio/ResultList.vue";
 import { achievements, featuredAchievements } from "~/components/portfolio/achievements";
-import "~/assets/portfolio.css";
 
 const archive = achievements.filter((entry) => !featuredAchievements.includes(entry));
 const recentResults = archive.slice(0, 3);
@@ -33,7 +32,7 @@ useHead({
   <main class="portfolio">
     <section id="profile" aria-labelledby="profile-name">
       <ProfileIntro />
-      <ProfileLinks />
+      <ProfileLinks class="mt-[1.1rem]" />
     </section>
     <SectionNavigation />
     <section id="overview" aria-label="Experience and achievements">
@@ -64,10 +63,12 @@ useHead({
             :show-label="`Show ${earlierResults.length} more results`"
             hide-label="Show fewer results"
           >
-            <ResultList :results="earlierResults" />
+            <ResultList class="earlier-results" :results="earlierResults" />
           </InlineDisclosure>
         </section>
       </div>
     </section>
   </main>
 </template>
+
+<style scoped src="~/assets/portfolio.css"></style>

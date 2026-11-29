@@ -26,3 +26,12 @@
     </div>
   </div>
 </template>
+
+<style scoped>
+.profile-bio {
+  max-width: 45ch;
+}
+.profile-bio > p {
+  font-size: clamp(1.04rem, 1.35vw, 1.2rem);
+}
+</style>
