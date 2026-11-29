@@ -50,7 +50,7 @@ onPrehydrate(() => {
       for (const element of [card, openingName, header, hello]) observer.observe(element);
       // The adjacent bio can rewrap and recenter the header within the grid.
       if (header.parentElement) observer.observe(header.parentElement);
-      // The browser can restore a scroll position or follow a fragment after the intro starts.
+      // Keep the card aligned with its destination as the visitor scrolls or resizes.
       window.addEventListener("scroll", align, options);
       window.addEventListener("resize", align, options);
       stage.addEventListener(
@@ -75,9 +75,17 @@ onPrehydrate(() => {
       stage.dataset.playing = "";
     };
 
-    for (const event of ["pointerdown", "keydown", "wheel", "hashchange", "pagehide"]) {
+    // A completed click can skip the intro. A touch that becomes a swipe keeps it playing.
+    for (const event of ["click", "hashchange", "pagehide"]) {
       window.addEventListener(event, finish, options);
     }
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape" || event.key === "Enter" || event.key === "Tab") finish();
+      },
+      options,
+    );
     document.addEventListener(
       "visibilitychange",
       () => {
