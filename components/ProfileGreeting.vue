@@ -3,6 +3,7 @@
 onPrehydrate(() => {
   const stage = document.querySelector<HTMLElement>(".greeting-intro");
   const header = document.querySelector<HTMLElement>(".profile-greeting");
+  const overview = stage?.closest(".portfolio")?.querySelector<HTMLElement>("#overview");
   const card = stage?.querySelector<HTMLElement>(".intro-card");
   const openingHello = card?.querySelector<HTMLElement>(".intro-hello");
   const openingName = card?.querySelector<HTMLElement>(".intro-name");
@@ -39,13 +40,23 @@ onPrehydrate(() => {
     const listeners = new AbortController();
     const options = { passive: true, signal: listeners.signal };
     const observer = new ResizeObserver(align);
-    const finish = () => {
+    const endGreeting = () => {
       delete stage.dataset.playing;
       observer.disconnect();
+      window.removeEventListener("scroll", align);
+      window.removeEventListener("resize", align);
+    };
+    const endOverview = () => {
+      overview?.removeAttribute("data-revealing");
       listeners.abort();
+    };
+    const finish = () => {
+      endGreeting();
+      endOverview();
     };
     const start = async () => {
       stage.dataset.playing = "preparing";
+      overview?.setAttribute("data-revealing", "");
       align();
       for (const element of [card, openingName, header, hello]) observer.observe(element);
       // The adjacent bio can rewrap and recenter the header within the grid.
@@ -55,8 +66,15 @@ onPrehydrate(() => {
       window.addEventListener("resize", align, options);
       stage.addEventListener(
         "animationend",
-        (event) => {
-          if (event.target === stage) finish();
+        async (event) => {
+          if (event.target !== stage) return;
+          endGreeting();
+          // The columns finish fading after the greeting overlay has gone.
+          const fades = Array.from(overview?.children ?? []).flatMap((section) =>
+            section.getAnimations(),
+          );
+          await Promise.allSettled(fades.map((fade) => fade.finished));
+          if (!listeners.signal.aborted) endOverview();
         },
         options,
       );
@@ -90,7 +108,9 @@ onPrehydrate(() => {
       "visibilitychange",
       () => {
         if (!document.hidden) start();
-        else if (stage.hasAttribute("data-playing")) finish();
+        else if (stage.hasAttribute("data-playing") || overview?.hasAttribute("data-revealing")) {
+          finish();
+        }
       },
       options,
     );
@@ -108,7 +128,9 @@ onPrehydrate(() => {
 <template>
   <header class="profile-greeting">
     <div class="greeting-content space-y-2">
-      <p class="greeting"><span class="hello-word">Hello👋</span></p>
+      <p class="greeting">
+        <span class="hello-word">Hello<span class="waving-hand">👋</span></span>
+      </p>
       <h1 id="profile-name" class="profile-name">
         <span class="inline-block max-w-full"
           ><span class="first-name"
@@ -183,6 +205,12 @@ onPrehydrate(() => {
 .surname {
   display: inline-block;
 }
+.waving-hand {
+  display: inline-block;
+  transform-origin: 72% 78%;
+  /* Keep the native emoji on the same layer when the surrounding word stops scaling. */
+  will-change: transform;
+}
 .first-name {
   position: relative;
 }
@@ -255,6 +283,9 @@ onPrehydrate(() => {
   .hello-word {
     animation: settle-hello var(--playback) var(--glide) both;
   }
+  .waving-hand {
+    animation: wave-hello var(--playback) ease-in-out both;
+  }
   .first-name {
     animation: settle-name var(--playback) var(--glide) both;
   }
@@ -285,6 +316,28 @@ onPrehydrate(() => {
   }
 }
 
+@keyframes wave-hello {
+  0%,
+  3% {
+    transform: none;
+  }
+  11% {
+    transform: rotate(16deg);
+  }
+  19% {
+    transform: rotate(-9deg);
+  }
+  26% {
+    transform: rotate(11deg);
+  }
+  32% {
+    transform: rotate(-4deg);
+  }
+  38%,
+  100% {
+    transform: none;
+  }
+}
 @keyframes settle-card {
   0%,
   33% {

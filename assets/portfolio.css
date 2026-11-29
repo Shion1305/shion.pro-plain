@@ -65,21 +65,23 @@ section[id],
   gap: 2rem;
   padding-block: 2rem clamp(2rem, 4vw, 3.5rem);
 }
-/* Stagger both columns within the final quarter of the greeting. */
-.portfolio:has(.greeting-intro[data-playing]) :is(#experience, #achievements) {
+/* The header reaches its resting position at 90% of the greeting. */
+#overview[data-revealing] > :is(#experience, #achievements) {
   opacity: 0;
-  animation: reveal-overview-section calc(var(--greeting-duration) * 0.18)
-    cubic-bezier(0.22, 0.68, 0.25, 1) forwards;
-  animation-delay: calc(var(--greeting-duration) * var(--reveal-start, 0.75));
+  animation: reveal-overview-section 680ms cubic-bezier(0.34, 0.08, 0.32, 1) forwards;
+  animation-delay: calc(var(--greeting-duration) * 0.9 - var(--reveal-lead));
   animation-play-state: var(--greeting-play-state, running);
 }
+#experience {
+  --reveal-lead: 180ms;
+}
 #achievements {
-  --reveal-start: 0.82;
+  --reveal-lead: 60ms;
 }
 @keyframes reveal-overview-section {
   from {
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: translateY(0.25rem);
   }
   to {
     opacity: 1;
