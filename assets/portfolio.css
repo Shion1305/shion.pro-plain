@@ -1,3 +1,11 @@
+/* Regular-weight Playwrite glyphs used by the opening card and the final name. */
+@font-face {
+  font-family: "Playwrite GB J Greeting";
+  src: url("./fonts/playwrite-gb-j-greeting.woff2?inline") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
 .portfolio {
   --accent: #5eead4;
   --muted: #aab7ca;
@@ -21,12 +29,14 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-.portfolio :is(.profile-name, .greeting, h2) {
-  font-family: "Playwrite GB J", cursive;
+.portfolio :is(.profile-name, .greeting, .intro-card) {
+  font-family: "Playwrite GB J Greeting", "Playwrite GB J", cursive;
   font-weight: 400;
 }
 .portfolio h2 {
   margin-bottom: 1rem;
+  font-family: "Playwrite GB J", cursive;
+  font-weight: 400;
   font-size: clamp(1.45rem, 2.4vw, 2rem);
   line-height: 1.65;
 }

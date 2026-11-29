@@ -20,8 +20,8 @@
         </div>
       </div>
       <p class="text-lg leading-relaxed text-slate-300 sm:text-xl">
-        I’m interested in how developers, security teams, and operators work together. I like
-        finding ways to make secure choices easier, from code review to production.
+        Software engineer with a background in infrastructure and security, particularly interested
+        in how teams make DevSecOps part of the way they build, ship, and run software.
       </p>
     </div>
   </div>
