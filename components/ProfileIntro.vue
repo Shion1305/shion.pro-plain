@@ -20,8 +20,8 @@
         </div>
       </div>
       <p class="text-lg leading-relaxed text-slate-300 sm:text-xl">
-        I focus on the tools and practices that help developers, security engineers, and operators
-        deliver software securely, from code review through production.
+        Software engineer with a background in infrastructure and security, particularly interested
+        in how teams make DevSecOps part of the way they build, ship, and run software.
       </p>
     </div>
   </div>
