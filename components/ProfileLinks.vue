@@ -24,11 +24,7 @@ const socialLinks = [
 </script>
 
 <template>
-  <nav
-    id="connect"
-    aria-label="Social profiles"
-    class="profile-links flex flex-wrap gap-x-5 gap-y-2"
-  >
+  <nav id="connect" aria-label="Social profiles" class="flex flex-wrap gap-x-5 gap-y-2">
     <a
       v-for="link in socialLinks"
       :key="link.name"

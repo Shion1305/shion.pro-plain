@@ -52,3 +52,55 @@ function collapse() {
     </button>
   </details>
 </template>
+
+<style scoped>
+.inline-disclosure {
+  display: flex;
+  flex-direction: column;
+}
+.inline-disclosure summary {
+  order: 1;
+}
+.inline-disclosure.enhanced[open] > summary {
+  display: none;
+}
+.inline-disclosure :is(summary, .collapse-entries) {
+  overflow-anchor: none;
+  margin-top: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  content: "+";
+  font: 400 1.2rem/1 sans-serif;
+}
+details[open] > summary::before,
+.collapse-entries::before {
+  content: "−";
+  font: 400 1.2rem/1 sans-serif;
+}
+.open-label,
+details[open] > summary .closed-label {
+  display: none;
+}
+details[open] > summary .open-label {
+  display: inline;
+}
+summary:hover span,
+.collapse-entries:hover {
+  text-decoration: underline;
+}
+.inline-disclosure :is(summary, .additional-entries) {
+  scroll-margin-top: var(--nav-height);
+}
+</style>

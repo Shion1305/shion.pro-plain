@@ -125,6 +125,42 @@ onPrehydrate(() => {
 </template>
 
 <style scoped>
+/* Regular-weight Playwrite glyphs used by the opening card and the final name. */
+@font-face {
+  font-family: "Playwrite GB J Greeting";
+  src: url("../assets/fonts/playwrite-gb-j-greeting.woff2?inline") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+.profile-name,
+.greeting,
+.intro-card {
+  font-family: "Playwrite GB J Greeting", "Playwrite GB J", cursive;
+  font-weight: 400;
+}
+.greeting {
+  color: #d8e3ef;
+  font-size: 1.2rem;
+  letter-spacing: -0.025em;
+}
+.profile-name {
+  margin-block: 0.58rem 0.8rem;
+  font-size: clamp(2.2rem, 4.4vw, 4rem);
+  line-height: 1.42;
+}
+.profile-name [lang="ja"] {
+  color: #dbe6f2;
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+}
+@media (max-width: 767px) {
+  .profile-name {
+    font-size: clamp(1.85rem, 7.6vw, 2.9rem);
+  }
+}
+
 .profile-greeting,
 .greeting-intro {
   --playback: var(--greeting-duration) var(--greeting-play-state, running);

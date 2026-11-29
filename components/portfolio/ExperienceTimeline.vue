@@ -22,3 +22,21 @@ const earlier = roles.slice(recent.length);
     <RoleTimeline :roles="earlier" />
   </InlineDisclosure>
 </template>
+
+<style scoped>
+.experience-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  margin-bottom: 1rem;
+}
+.experience-heading h2 {
+  margin: 0;
+}
+.role-count {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+</style>

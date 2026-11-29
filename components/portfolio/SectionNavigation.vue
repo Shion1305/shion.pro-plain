@@ -78,3 +78,38 @@ onBeforeUnmount(() => {
     </a>
   </nav>
 </template>
+
+<style scoped>
+.section-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.1rem;
+  border-block: 1px solid var(--line);
+  background: rgb(9 17 28 / 94%);
+  backdrop-filter: blur(18px);
+}
+.section-navigation a {
+  display: flex;
+  align-items: center;
+  min-height: var(--nav-height);
+  padding-inline: 0.12rem;
+  color: #cbd5e1;
+  font-size: 0.98rem;
+}
+.section-navigation a:hover {
+  color: #fff;
+}
+.section-navigation a[aria-current="location"] {
+  color: #6ee7b7;
+  box-shadow: inset 0 -2px var(--accent);
+}
+@media (max-width: 767px) {
+  .section-navigation {
+    display: flex;
+  }
+}
+</style>
