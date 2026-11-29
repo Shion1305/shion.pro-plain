@@ -11,11 +11,15 @@
   --muted: #aab7ca;
   --line: rgb(255 255 255 / 14%);
   --nav-height: 0px;
+  --greeting-duration: 2200ms;
   --page-edge: max(clamp(1.25rem, 5vw, 4.5rem), calc((100% - 72rem) / 2));
   color-scheme: dark;
   font:
     400 1rem/1.5 "Titillium Web",
     sans-serif;
+}
+.portfolio:has(.greeting-intro[data-playing="preparing"]) {
+  --greeting-play-state: paused;
 }
 .portfolio > :is(section, nav) {
   padding-inline: var(--page-edge);
@@ -60,7 +64,7 @@
   font-size: 0.88rem;
 }
 #profile {
-  padding-block: clamp(2.25rem, 6vw, 5.5rem) clamp(2rem, 4.5vw, 4rem);
+  padding-block-start: clamp(2.25rem, 6vw, 5.5rem);
   background: radial-gradient(ellipse at 14% 2%, rgb(20 184 166 / 10%), transparent 63%);
 }
 .greeting {
@@ -120,7 +124,28 @@
   align-items: start;
   grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
   gap: 2rem;
-  padding-block: clamp(2rem, 4vw, 3.5rem);
+  padding-block: 2rem clamp(2rem, 4vw, 3.5rem);
+}
+/* Stagger both columns within the final quarter of the greeting. */
+.portfolio:has(.greeting-intro[data-playing]) #overview > * {
+  opacity: 0;
+  animation: reveal-overview-section calc(var(--greeting-duration) * 0.18)
+    cubic-bezier(0.22, 0.68, 0.25, 1) forwards;
+  animation-delay: calc(var(--greeting-duration) * var(--reveal-start, 0.75));
+  animation-play-state: var(--greeting-play-state, running);
+}
+#achievements {
+  --reveal-start: 0.82;
+}
+@keyframes reveal-overview-section {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .experience-heading {
   display: flex;
@@ -287,6 +312,9 @@
   .portfolio {
     --nav-height: 3.3rem;
   }
+  #profile {
+    padding-block-end: clamp(2rem, 4.5vw, 4rem);
+  }
   .profile-name {
     font-size: clamp(1.85rem, 7.6vw, 2.9rem);
   }
@@ -296,6 +324,7 @@
   #overview {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
+    padding-block-start: clamp(2rem, 4vw, 3.5rem);
   }
   #achievements {
     border-top: 1px solid var(--line);

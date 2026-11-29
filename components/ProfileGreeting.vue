@@ -127,12 +127,8 @@ onPrehydrate(() => {
 <style scoped>
 .profile-greeting,
 .greeting-intro {
-  --playback: 2500ms var(--play-state, running);
+  --playback: var(--greeting-duration) var(--greeting-play-state, running);
   --glide: cubic-bezier(0.45, 0, 0.16, 1);
-}
-.greeting-intro[data-playing="preparing"],
-.profile-greeting:has(+ [data-playing="preparing"]) {
-  --play-state: paused;
 }
 .greeting-content {
   position: relative;
