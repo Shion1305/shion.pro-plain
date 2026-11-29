@@ -10,15 +10,21 @@ const archive = achievements.filter((entry) => !featuredAchievements.includes(en
 const recentResults = archive.slice(0, 3);
 const earlierResults = archive.slice(3);
 
+const title = "Shion Ichikawa / 市川 詩恩";
+const description =
+  "I work on market data software and platforms at Goldman Sachs. I’m interested in how teams put DevSecOps into practice.";
+
 useHead({
   htmlAttrs: { lang: "en" },
-  title: "Shion Ichikawa / 市川 詩恩",
+  title,
   meta: [
-    {
-      name: "description",
-      content:
-        "Shion Ichikawa works in software and platform engineering on the Market Data Engineering team at Goldman Sachs, with an interest in DevSecOps.",
-    },
+    { name: "description", content: description },
+    { property: "og:type", content: "website" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { name: "twitter:card", content: "summary" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: description },
   ],
 });
 </script>
