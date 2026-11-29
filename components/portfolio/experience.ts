@@ -14,6 +14,7 @@ import fastRetailing from "~/assets/logos/fast-retailing.png";
 export interface Role {
   company: string;
   role: string;
+  team?: string;
   start: string;
   end?: string;
   shortDuration?: string;
@@ -21,13 +22,14 @@ export interface Role {
   logoSurface?: "monochrome" | "light";
 }
 
-export const currentRole: Role = {
+export const currentRole = {
   company: "Goldman Sachs",
-  role: "Market Data Engineering",
+  role: "Software Engineer",
+  team: "Market Data Engineering",
   start: "2026-10",
   logo: "/goldman-sachs.svg",
   logoSurface: "monochrome",
-};
+} satisfies Role;
 
 // Roles and dates from https://www.wantedly.com/id/Shion1305, newest completion first.
 export const internships: Role[] = [

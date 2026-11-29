@@ -15,7 +15,9 @@ const entries = computed(() =>
       /></span>
       <div>
         <h3>{{ entry.company }}</h3>
-        <p>{{ entry.role }}</p>
+        <p>
+          {{ entry.role }}<template v-if="entry.team"> · {{ entry.team }}</template>
+        </p>
         <small
           >{{ entry.period }} <span class="tenure">· {{ entry.duration }}</span></small
         >

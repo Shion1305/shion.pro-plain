@@ -4,6 +4,7 @@ export interface Achievement {
   year: number;
   date: string;
   team: string;
+  teamSource?: string;
   result: string;
   source: string;
   headline?: string;
@@ -16,6 +17,7 @@ const crisis: Achievement = {
   year: 2026,
   date: "May 21–23",
   team: "HamaGlitch",
+  teamSource: "https://yslab.ynu.jp/news#:~:text=2026.05.25",
   result: "2nd of 25 · MEXT Minister’s Award and Mizuho Financial Group Award",
   headline: "MEXT Minister’s Award",
   awardDetail: "Mizuho Financial Group Award · 2nd of 25",

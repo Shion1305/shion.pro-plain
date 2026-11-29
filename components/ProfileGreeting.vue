@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { profile } from "~/components/portfolio/profile";
+
 // Start with the server-rendered HTML, including on a cold visit.
 onPrehydrate(() => {
   const stage = document.querySelector<HTMLElement>(".greeting-intro");
@@ -129,27 +131,29 @@ onPrehydrate(() => {
   <header class="profile-greeting">
     <div class="greeting-content space-y-2">
       <p class="greeting">
-        <span class="hello-word">Hello<span class="waving-hand">👋</span></span>
+        <span class="hello-word" data-nosnippet>Hello<span class="waving-hand">👋</span></span>
       </p>
       <h1 id="profile-name" class="profile-name">
         <span class="inline-block max-w-full"
           ><span class="first-name"
-            ><span class="opening-prefix" aria-hidden="true">My name is&nbsp;</span
-            ><span class="name-ink">Shion</span
-            ><span class="opening-punctuation" aria-hidden="true">!!</span></span
+            ><span class="opening-prefix" aria-hidden="true" data-nosnippet>My name is&nbsp;</span
+            ><span class="name-ink">{{ profile.givenName }}</span
+            ><span class="opening-punctuation" aria-hidden="true" data-nosnippet>!!</span></span
           >
-          {{ " " }}<span class="surname">Ichikawa</span></span
+          {{ " " }}<span class="surname">{{ profile.familyName }}</span></span
         >
-        <span lang="ja" class="mt-2 block font-sans">市川 詩恩</span>
+        <span lang="ja" class="mt-2 block font-sans">{{ profile.japaneseName }}</span>
       </h1>
-      <p class="profile-tagline text-lg text-slate-300">DevSecOps❤️ from 🇯🇵</p>
+      <p class="profile-tagline text-lg text-slate-300">{{ profile.tagline }}</p>
     </div>
   </header>
-  <div class="greeting-intro" aria-hidden="true">
+  <div class="greeting-intro" aria-hidden="true" data-nosnippet>
     <!-- The moving header uses this card's dimensions as its starting layout. -->
     <div class="intro-card">
       <p class="intro-hello">Hello👋</p>
-      <p class="intro-line">My name is <span class="intro-name">Shion</span>!!</p>
+      <p class="intro-line">
+        My name is <span class="intro-name">{{ profile.givenName }}</span>!!
+      </p>
     </div>
   </div>
 </template>

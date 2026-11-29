@@ -4,26 +4,56 @@ import ExperienceTimeline from "~/components/portfolio/ExperienceTimeline.vue";
 import InlineDisclosure from "~/components/portfolio/InlineDisclosure.vue";
 import ResultList from "~/components/portfolio/ResultList.vue";
 import { achievements, featuredAchievements } from "~/components/portfolio/achievements";
+import { currentRole } from "~/components/portfolio/experience";
+import { profile, socialProfiles } from "~/components/portfolio/profile";
 
 const archive = achievements.filter((entry) => !featuredAchievements.includes(entry));
 const recentResults = archive.slice(0, 3);
 const earlierResults = archive.slice(3);
 
-const title = "Shion Ichikawa / 市川 詩恩";
-const description =
-  "Software Engineer @ Goldman Sachs (Market Data Engineering) / Focused on DevSecOps / OSS enthusiast";
+const canonicalUrl = profile.url;
+const name = `${profile.givenName} ${profile.familyName}`;
+const shareTitle = `${name} / ${profile.japaneseName}`;
+const title = `${shareTitle} | ${profile.tagline}`;
+const description = `${currentRole.role} @ ${currentRole.company} (${currentRole.team}) / Focused on DevSecOps / OSS enthusiast`;
 
 useHead({
   htmlAttrs: { lang: "en" },
   title,
+  link: [{ rel: "canonical", href: canonicalUrl }],
   meta: [
     { name: "description", content: description },
     { property: "og:type", content: "website" },
-    { property: "og:title", content: title },
+    { property: "og:url", content: canonicalUrl },
+    { property: "og:title", content: shareTitle },
     { property: "og:description", content: description },
     { name: "twitter:card", content: "summary" },
-    { name: "twitter:title", content: title },
+    { name: "twitter:title", content: shareTitle },
     { name: "twitter:description", content: description },
+  ],
+  script: [
+    {
+      type: "application/ld+json",
+      textContent: {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "@id": canonicalUrl,
+        url: canonicalUrl,
+        name: title,
+        inLanguage: "en",
+        mainEntity: {
+          "@type": "Person",
+          "@id": `${canonicalUrl}#profile`,
+          name,
+          alternateName: [profile.japaneseName, "Shion1305"],
+          url: canonicalUrl,
+          jobTitle: currentRole.role,
+          worksFor: { "@type": "Organization", name: currentRole.company },
+          knowsAbout: ["DevSecOps", "Platform engineering", "Infrastructure", "Security"],
+          sameAs: Object.values(socialProfiles),
+        },
+      },
+    },
   ],
 });
 </script>
@@ -50,8 +80,15 @@ useHead({
             </h3>
             <p>{{ entry.event }}</p>
             <p class="entry-meta">
-              {{ entry.team
-              }}<template v-if="entry.awardDetail"> · {{ entry.awardDetail }}</template>
+              <a
+                v-if="entry.teamSource"
+                :href="entry.teamSource"
+                class="underline decoration-slate-500 underline-offset-2 hover:text-emerald-300"
+              >
+                {{ entry.team }}
+              </a>
+              <span v-else>{{ entry.team }}</span>
+              <span v-if="entry.awardDetail"> · {{ entry.awardDetail }}</span>
             </p>
           </article>
         </section>
@@ -68,6 +105,15 @@ useHead({
         </section>
       </div>
     </section>
+    <footer class="px-[var(--page-edge)] pb-6 text-sm text-slate-400">
+      <a
+        href="/privacy"
+        rel="privacy-policy"
+        class="underline underline-offset-2 hover:text-emerald-300"
+      >
+        Privacy
+      </a>
+    </footer>
   </main>
 </template>
 
