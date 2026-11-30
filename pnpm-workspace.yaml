@@ -1,2 +1,4 @@
 allowBuilds:
   esbuild: false
+  # Wrangler 3.90.0 can deploy with workerd's postinstall skipped.
+  workerd@1.20241106.1: false
